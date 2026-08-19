@@ -1,0 +1,59 @@
+/* shadow root 안으로 주입된다. 호스트 CSS 는 여기 닿지 못하고,
+   여기 규칙도 호스트로 새지 않는다. 그래서 리셋을 최소한으로만 둔다. */
+:host {
+  all: initial;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+.fw-trigger {
+  font: 500 14px/1.4 system-ui, -apple-system, sans-serif;
+  padding: 10px 18px;
+  border: 1px solid #2563eb;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+}
+.fw-trigger:hover { background: #1d4ed8; }
+.fw-trigger:focus-visible { outline: 2px solid #93c5fd; outline-offset: 2px; }
+
+.fw-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(15 23 42 / 0.55);
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.fw-dialog {
+  width: min(420px, 100%);
+  background: #fff;
+  color: #0f172a;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 20px 40px rgb(0 0 0 / 0.25);
+}
+.fw-title { font: 600 16px/1.4 system-ui, sans-serif; margin: 0 0 12px; }
+.fw-textarea {
+  width: 100%;
+  min-height: 110px;
+  padding: 10px;
+  font: 400 14px/1.5 system-ui, sans-serif;
+  color: inherit;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  resize: vertical;
+  box-sizing: border-box;
+}
+.fw-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.fw-close {
+  font: 500 14px/1.4 system-ui, sans-serif;
+  padding: 8px 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #0f172a;
+  cursor: pointer;
+}
+.fw-close:hover { background: #f1f5f9; }

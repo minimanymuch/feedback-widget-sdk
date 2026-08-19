@@ -2,11 +2,29 @@ import { act } from "@testing-library/react";
 import { afterEach, describe, expect, test } from "vitest";
 import { defineTestWidget } from "./testing";
 
-afterEach(() => {
-  document.body.innerHTML = "";
+afterEach(async () => {
+  // 위젯을 걷어내면 disconnectedCallback 이 마이크로태스크로 unmount 를 예약한다.
+  // act 밖에서 돌면 React 가 경고를 뱉으므로 여기서 함께 flush 한다.
+  await act(async () => {
+    document.body.innerHTML = "";
+  });
 });
 
 describe("FeedbackWidgetElement", () => {
+  // 호스트의 CSS 는 shadow 경계를 넘지 못하지만, 위젯 자신의 CSS 도 마찬가지다.
+  // 스타일을 shadow root 안에 직접 주입해야 위젯이 스타일을 갖는다.
+  test("shadow root 안에 위젯 스타일을 주입한다", async () => {
+    const tag = defineTestWidget();
+    const el = document.createElement(tag);
+
+    await act(async () => {
+      document.body.appendChild(el);
+    });
+
+    const style = el.shadowRoot?.querySelector("style");
+    expect(style?.textContent).toContain(".fw-trigger");
+  });
+
   test("호스트에 붙으면 shadow root 안에 위젯을 렌더한다", async () => {
     const tag = defineTestWidget();
     const el = document.createElement(tag);

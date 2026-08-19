@@ -33,6 +33,9 @@ export default defineConfig(({ mode }) => ({
 
   test: {
     environment: "jsdom",
+    // 기본값(false)이면 ?inline CSS 가 빈 문자열로 들어와
+    // "스타일이 shadow root 에 주입됐는지" 를 검증할 수 없다.
+    css: true,
     globals: true,
     setupFiles: ["./test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],

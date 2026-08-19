@@ -1,16 +1,32 @@
 import { createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { FeedbackWidget } from "./FeedbackWidget";
+import widgetCss from "./widget.css?inline";
 
 export class FeedbackWidgetElement extends HTMLElement {
   #container: HTMLElement;
+  #portalRoot: HTMLElement;
   #root: Root | null = null;
 
   constructor() {
     super();
     const shadow = this.attachShadow({ mode: "open" });
+
+    // 스타일은 shadow root 안에 직접 넣는다. 바깥 <link> 는 여기까지 닿지 않는다.
+    // 컨테이너보다 먼저 넣어야 첫 페인트에 스타일 없는 화면이 스치지 않는다.
+    const style = document.createElement("style");
+    style.textContent = widgetCss;
+    shadow.appendChild(style);
+
     this.#container = document.createElement("div");
     shadow.appendChild(this.#container);
+
+    // 모달용 레이어. shadow root 안에 둬야 위젯 스타일이 그대로 닿고,
+    // 컨테이너 밖에 둬야 호스트나 위젯의 overflow·transform 에 갇히지 않는다.
+    // 컨테이너보다 뒤에 붙여 z-index 없이도 위에 그려지게 한다.
+    this.#portalRoot = document.createElement("div");
+    this.#portalRoot.id = "portal-root";
+    shadow.appendChild(this.#portalRoot);
   }
 
   connectedCallback() {
@@ -19,7 +35,9 @@ export class FeedbackWidgetElement extends HTMLElement {
     if (this.#root) return;
 
     this.#root = createRoot(this.#container);
-    this.#root.render(createElement(FeedbackWidget));
+    this.#root.render(
+      createElement(FeedbackWidget, { portalContainer: this.#portalRoot }),
+    );
     this.dispatchEvent(new CustomEvent("feedback-widget:ready"));
   }
 

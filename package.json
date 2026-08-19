@@ -27,6 +27,7 @@
     "preview": "vite preview",
     "size": "node scripts/check-bundle-size.mjs"
   },
+  "author": "Minhee Park <summer.hot.park@gmail.com>",
   "license": "MIT",
   "devDependencies": {
     "@testing-library/dom": "^10.4.0",

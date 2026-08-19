@@ -1,0 +1,48 @@
+{
+  "name": "feedback-widget-sdk",
+  "version": "0.1.0",
+  "description": "A feedback widget that embeds into any page as a custom element, isolated by Shadow DOM.",
+  "type": "module",
+  "main": "./dist/feedback-widget.js",
+  "module": "./dist/feedback-widget.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/feedback-widget.js",
+      "default": "./dist/feedback-widget.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "./dist/feedback-widget.js"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && tsc && node scripts/check-bundle-size.mjs",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "preview": "vite preview",
+    "size": "node scripts/check-bundle-size.mjs"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.1.0",
+    "@testing-library/user-event": "^14.5.2",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "jsdom": "^25.0.1",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^2.1.8"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

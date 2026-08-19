@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "outDir": "dist",
+    "rootDir": "src",
+    "types": ["vitest/globals", "@testing-library/jest-dom"]
+  },
+  "include": ["src"],
+  // 선언 파일은 배포물이다. 테스트·테스트유틸·데모는 여기서 제외한다.
+  // (vitest 는 tsc 를 거치지 않으므로 테스트 실행에는 영향이 없다)
+  "exclude": ["src/**/*.test.ts", "src/**/*.test.tsx", "src/demo.ts", "src/testing.ts"]
+}

@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>feedback-widget-sdk · 호스트 페이지 시뮬레이션</title>
+    <style>
+      /* 이 페이지는 "위젯을 설치한 남의 사이트" 역할이다.
+         일부러 공격적인 전역 스타일을 건다 — Shadow DOM 격리가 실제로 되는지 보이려고. */
+      * { box-sizing: border-box; }
+      body {
+        margin: 0; padding: 2rem;
+        font-family: system-ui, -apple-system, sans-serif;
+        background: #0f172a; color: #e2e8f0; line-height: 1.6;
+      }
+      button {
+        background: crimson !important;
+        color: yellow !important;
+        font-size: 2rem !important;
+        border: 5px dashed lime !important;
+      }
+      h1 { font-size: 1.5rem; margin: 0 0 .25rem; }
+      .sub { color: #94a3b8; margin: 0 0 2rem; font-size: .9rem; }
+      .panel { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+      .panel h2 { font-size: .8rem; text-transform: uppercase; letter-spacing: .08em; color: #94a3b8; margin: 0 0 .75rem; }
+      .controls { display: flex; gap: .5rem; flex-wrap: wrap; }
+      /* 컨트롤 버튼은 호스트 스타일을 그대로 받는다 — 대조군 */
+      .slot { min-height: 90px; border: 1px dashed #475569; border-radius: 6px; padding: .75rem; }
+      .slot + .slot { margin-top: .5rem; }
+      .slot-label { font-size: .7rem; color: #64748b; display: block; margin-bottom: .5rem; }
+      #log { font-family: ui-monospace, monospace; font-size: .8rem; color: #7dd3fc; white-space: pre-wrap; margin: 0; }
+      .count { font-size: 2rem; font-weight: 700; color: #38bdf8; }
+    </style>
+  </head>
+  <body>
+    <h1>feedback-widget-sdk</h1>
+    <p class="sub">
+      이 페이지는 위젯을 설치한 <strong>호스트 사이트</strong> 역할입니다.
+      전역 CSS로 모든 <code>button</code> 에 빨강·노랑·점선 테두리를 강제로 걸어두었습니다.
+      아래 컨트롤 버튼은 그 스타일을 그대로 받지만, Shadow DOM 안의 위젯은 받지 않습니다.
+    </p>
+
+    <div class="panel">
+      <h2>마운트 횟수 (ready 이벤트)</h2>
+      <div class="count" id="count">0</div>
+      <p class="sub" style="margin:.25rem 0 0">
+        이동해도 늘지 않아야 합니다. 제거 후 재부착하면 1 늘어야 합니다.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>호스트 조작</h2>
+      <div class="controls">
+        <button type="button" id="move">다른 슬롯으로 이동</button>
+        <button type="button" id="remove">제거</button>
+        <button type="button" id="attach">다시 부착</button>
+        <button type="button" id="add">위젯 하나 더 추가</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>슬롯</h2>
+      <div class="slot" id="slot-a"><span class="slot-label">slot A</span></div>
+      <div class="slot" id="slot-b"><span class="slot-label">slot B</span></div>
+    </div>
+
+    <div class="panel">
+      <h2>로그</h2>
+      <p id="log">대기 중…</p>
+    </div>
+
+    <script type="module" src="/src/demo.ts"></script>
+  </body>
+</html>

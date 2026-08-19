@@ -122,6 +122,25 @@ describe("전송 결과", () => {
     expect(shadow(el).textContent).toContain("감사");
   });
 
+  test("전송을 마친 뒤 다시 열면 처음 상태로 돌아간다", async () => {
+    const el = await openForm();
+    el.onSubmitFeedback = async () => {};
+
+    await fillAndSubmit(el, "첫 번째 의견");
+    expect(shadow(el).textContent).toContain("감사");
+
+    // 성공 화면의 닫기 → 트리거로 다시 열기
+    await act(async () => {
+      shadow(el).querySelector<HTMLButtonElement>(".fw-dialog button")?.click();
+    });
+    await act(async () => {
+      shadow(el).querySelector<HTMLButtonElement>(".fw-trigger")?.click();
+    });
+
+    expect(shadow(el).textContent).not.toContain("감사");
+    expect(shadow(el).querySelector<HTMLTextAreaElement>("textarea")?.value).toBe("");
+  });
+
   // 실패했을 때 사용자가 쓴 글을 날리면 최악이다.
   // 다시 쓰라고 요구하는 위젯은 두 번 쓰이지 않는다.
   test("실패하면 오류를 알리고 입력한 내용을 잃지 않는다", async () => {

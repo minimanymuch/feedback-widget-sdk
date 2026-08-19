@@ -58,7 +58,8 @@
 }
 .fw-close:hover { background: #f1f5f9; }
 
-.fw-submit {
+/* 주 버튼 스타일. .fw-submit 은 전송 버튼 식별용이므로 스타일을 갖지 않는다. */
+.fw-primary {
   font: 500 14px/1.4 system-ui, sans-serif;
   padding: 8px 14px;
   border: 1px solid #2563eb;
@@ -67,8 +68,8 @@
   color: #fff;
   cursor: pointer;
 }
-.fw-submit:hover:not(:disabled) { background: #1d4ed8; }
-.fw-submit:disabled { opacity: .5; cursor: not-allowed; }
+.fw-primary:hover:not(:disabled) { background: #1d4ed8; }
+.fw-primary:disabled { opacity: .5; cursor: not-allowed; }
 
 .fw-note { font: 400 14px/1.5 system-ui, sans-serif; margin: 0; color: #475569; }
 .fw-error {

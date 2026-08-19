@@ -45,6 +45,14 @@ export function FeedbackWidget({
     };
   }, []);
 
+  // 닫으면 처음 상태로 돌린다. 초기화하지 않으면 다시 열었을 때
+  // 지난 전송의 감사 화면이나 이전 입력이 그대로 남는다.
+  function closeAndReset() {
+    setOpen(false);
+    setStatus("editing");
+    setMessage("");
+  }
+
   const trimmed = message.trim();
   const canSubmit = trimmed.length > 0 && status !== "sending";
 
@@ -100,8 +108,8 @@ export function FeedbackWidget({
                   <div className="fw-actions">
                     <button
                       type="button"
-                      className="fw-submit"
-                      onClick={() => setOpen(false)}
+                      className="fw-primary"
+                      onClick={closeAndReset}
                     >
                       닫기
                     </button>
@@ -126,13 +134,13 @@ export function FeedbackWidget({
                     <button
                       type="button"
                       className="fw-close"
-                      onClick={() => setOpen(false)}
+                      onClick={closeAndReset}
                     >
                       닫기
                     </button>
                     <button
                       type="button"
-                      className="fw-submit"
+                      className="fw-primary fw-submit"
                       disabled={!canSubmit}
                       onClick={() => {
                         void handleSubmit();

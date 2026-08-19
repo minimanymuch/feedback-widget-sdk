@@ -34,7 +34,7 @@ if (!existsSync(TYPES)) {
 // 테스트 헬퍼가 공개 API 처럼 보인다.
 const distDir = fileURLToPath(new URL("../dist", import.meta.url));
 const leakedFiles = readdirSync(distDir).filter(
-  (f) => /\.test\.d\.ts$/.test(f) || f === "demo.d.ts" || f === "testing.d.ts",
+  (f) => /\.(test|check)\.d\.ts$/.test(f) || f === "demo.d.ts" || f === "testing.d.ts",
 );
 if (leakedFiles.length > 0) {
   problems.push(`배포물이 아닌 파일이 dist 에 있다: ${leakedFiles.join(", ")}`);

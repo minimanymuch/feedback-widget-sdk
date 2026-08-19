@@ -17,13 +17,53 @@ function log(message: string) {
   logEl!.textContent = lines.slice(0, 8).join("\n");
 }
 
+const failToggle = document.querySelector<HTMLInputElement>("#fail");
+
+/** 서버를 흉내 낸다. 호스트가 준 signal 을 지켜서 취소에 반응한다. */
+function fakeRequest(signal: AbortSignal) {
+  return new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      signal.removeEventListener("abort", onAbort);
+      if (failToggle?.checked) {
+        reject(new Error("서버가 500을 반환했습니다"));
+        return;
+      }
+      resolve();
+    }, 1500);
+
+    function onAbort() {
+      clearTimeout(timer);
+      reject(new DOMException("취소됨", "AbortError"));
+    }
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
 function createWidget(label: string) {
+  // 태그 이름만으로 구체 타입이 나온다 — 캐스팅이 필요 없다.
   const el = document.createElement(TAG_NAME);
+
   el.addEventListener("feedback-widget:ready", () => {
     mounts += 1;
     countEl!.textContent = String(mounts);
     log(`ready — ${label} (누적 ${mounts})`);
   });
+
+  el.onSubmitFeedback = async ({ message }, { signal }) => {
+    log(`전송 시작 — "${message.slice(0, 20)}" (1.5초)`);
+    try {
+      await fakeRequest(signal);
+      log("전송 성공");
+    } catch (error) {
+      if (signal.aborted) {
+        log("전송 취소 — 위젯이 제거되어 요청을 중단했습니다");
+      } else {
+        log(`전송 실패 — ${(error as Error).message}`);
+      }
+      throw error;
+    }
+  };
+
   return el;
 }
 

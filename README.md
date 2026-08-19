@@ -6,13 +6,27 @@
 ```html
 <script type="module" src="https://example.com/feedback-widget.js"></script>
 <feedback-widget></feedback-widget>
+
+<script type="module">
+  // 엔드포인트도 인증도 호스트가 쥔다. 위젯은 아무것도 모른다.
+  const widget = document.querySelector("feedback-widget");
+  widget.onSubmitFeedback = async ({ message }, { signal }) => {
+    await fetch("/api/feedback", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ message }),
+      signal, // 호스트가 위젯을 걷어내면 요청이 취소된다
+    });
+  };
+</script>
 ```
 
 ```bash
 npm install
-npm run dev     # 호스트 페이지 시뮬레이션 — 이동·제거·재부착을 직접 눌러볼 수 있다
-npm run test    # 7개 테스트
-npm run build   # 번들 + 타입 선언 + 크기 검사
+npm run dev        # 호스트 페이지 시뮬레이션 — 이동·제거·재부착·전송취소를 직접 눌러볼 수 있다
+npm run test       # 20개 테스트
+npm run typecheck  # 테스트·데모까지 포함해 타입 검사
+npm run build      # 번들 + 타입 선언 + 배포 위생 검사
 ```
 
 ## 왜 만들었나
@@ -97,7 +111,39 @@ shadow-root
 실행된다. 잠그기 전 값을 저장했다가 그대로 되돌린다 — 호스트가 이미 지정해 둔 값이
 있을 수 있기 때문이다.
 
-### 5. 번들 크기 — Vite lib 모드의 전제가 위젯과 어긋난다
+### 5. 전송의 주인은 호스트다
+
+위젯이 엔드포인트를 알면 안 된다. 인증 토큰도, 헤더도, 재시도 정책도 호스트의 것이다.
+그래서 위젯은 **핸들러를 받기만 한다.**
+
+```ts
+widget.onSubmitFeedback = async ({ message }, { signal }) => { ... };
+```
+
+프로퍼티로 둔 이유는 **마운트 이후에 등록해도 동작해야** 하기 때문이다. 위젯은 호출
+시점에 읽으므로 호스트가 언제 등록하든 상관없다.
+
+**타입이 캐스팅 없이 나와야 한다.** `HTMLElementTagNameMap` 과 `HTMLElementEventMap` 을
+확장하면 호스트는 `as any` 도 타입 단정도 쓰지 않는다.
+
+```ts
+const widget = document.createElement("feedback-widget"); // FeedbackWidgetElement
+widget.addEventListener("feedback-widget:ready", ...);    // 이벤트도 좁혀진다
+```
+
+[`src/typing.check.ts`](src/typing.check.ts) 는 실행되지 않는 파일이다. 호스트가 캐스팅 없이
+위젯을 쓸 수 있다는 걸 **타입체커로 증명**하는 용도이고, `npm run typecheck` 가 검사한다.
+
+세 가지가 더 걸려 있다.
+
+- **취소 전파** — 호스트는 언제든 위젯을 걷어낼 수 있다(라우팅, 레이아웃 교체). 전송 중이었다면
+  위젯은 사라졌는데 요청만 계속 날아간다. 언마운트 시 `AbortController` 를 끊어 호스트가
+  정리할 기회를 준다.
+- **중복 전송** — 보내기를 두 번 누르면 의견이 두 번 등록된다. 전송 중에는 잠근다.
+- **실패 시 입력 보존** — 실패했을 때 사용자가 쓴 글을 날리면 최악이다. 다시 쓰라고 요구하는
+  위젯은 두 번 쓰이지 않는다. 오류만 알리고 입력은 그대로 둔다.
+
+### 6. 번들 크기 — Vite lib 모드의 전제가 위젯과 어긋난다
 
 Vite의 lib 모드는 *"소비자가 이 라이브러리를 다시 번들링한다"* 고 가정해서
 `process.env.NODE_ENV` 를 그대로 남긴다. 하지만 이 위젯은 `<script>` 로 직접 로드되는
@@ -149,6 +195,12 @@ npm run test:run
 | 모달이 열리면 배경 스크롤을 잠근다 | 모달 UX |
 | 모달을 닫으면 호스트 스크롤을 원래대로 되돌린다 | 호스트가 지정한 값 보존 |
 | 모달이 열린 채 제거돼도 잠금이 남지 않는다 | **호스트 오염 방지** |
+| 전송하면 호스트가 등록한 핸들러를 호출한다 | 전송 인터페이스 |
+| 공백만 입력하면 전송하지 않는다 | 유효성 |
+| 전송 중에는 다시 눌러도 중복 전송되지 않는다 | 중복 전송 방지 |
+| 전송 중 위젯이 제거되면 전송을 취소한다 | **취소 전파** |
+| 성공하면 감사 메시지를 보여준다 | 성공 경로 |
+| 실패하면 오류를 알리고 입력을 잃지 않는다 | **입력 보존** |
 
 `vitest` 는 기본적으로 CSS 처리를 끄기 때문에(`css: false`) `?inline` 임포트가 빈
 문자열로 들어온다. 스타일 주입을 테스트로 검증하려면 `css: true` 가 필요하다.

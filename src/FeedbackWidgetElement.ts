@@ -1,12 +1,19 @@
 import { createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { FeedbackWidget } from "./FeedbackWidget";
+import { FeedbackWidget, type FeedbackSubmitHandler } from "./FeedbackWidget";
 import widgetCss from "./widget.css?inline";
 
 export class FeedbackWidgetElement extends HTMLElement {
   #container: HTMLElement;
   #portalRoot: HTMLElement;
   #root: Root | null = null;
+
+  /**
+   * 호스트가 등록하는 전송 핸들러.
+   * 위젯은 엔드포인트도 인증도 모른다 — 그건 호스트의 것이다.
+   * 프로퍼티로 두면 마운트 이후에 등록해도 동작한다(호출 시점에 읽으므로).
+   */
+  onSubmitFeedback?: FeedbackSubmitHandler;
 
   constructor() {
     super();
@@ -36,7 +43,12 @@ export class FeedbackWidgetElement extends HTMLElement {
 
     this.#root = createRoot(this.#container);
     this.#root.render(
-      createElement(FeedbackWidget, { portalContainer: this.#portalRoot }),
+      createElement(FeedbackWidget, {
+        portalContainer: this.#portalRoot,
+        submit: async (submission, init) => {
+          await this.onSubmitFeedback?.(submission, init);
+        },
+      }),
     );
     this.dispatchEvent(new CustomEvent("feedback-widget:ready"));
   }
